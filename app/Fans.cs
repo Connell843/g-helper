@@ -38,6 +38,8 @@ namespace GHelper
 
         FanSensorControl fanSensorControl;
 
+        System.Windows.Forms.Timer manualApplyTimer = new() { Interval = 400 };
+
         static int gpuPowerBase = 0;
         static bool isGPUPower => gpuPowerBase > 0;
         static bool clampFanDots = AppConfig.IsClampFanDots();
@@ -285,10 +287,21 @@ namespace GHelper
             buttonCPU.BorderColor = colorStandard;
             buttonGPU.BorderColor = colorTurbo;
             buttonAdvanced.BorderColor = Color.Gray;
+            buttonManual.BorderColor = colorCustom;
 
             buttonCPU.Click += ButtonCPU_Click;
             buttonGPU.Click += ButtonGPU_Click;
             buttonAdvanced.Click += ButtonAdvanced_Click;
+            buttonManual.Click += ButtonManual_Click;
+
+            checkManualFans.Click += CheckManualFans_Click;
+            checkManualLink.Click += CheckManualLink_Click;
+            trackManualCPU.Scroll += (_, _) => TrackManual_Scroll(AsusFan.CPU);
+            trackManualGPU.Scroll += (_, _) => TrackManual_Scroll(AsusFan.GPU);
+            textManualStep.KeyPress += TextManualStep_KeyPress;
+            textManualStep.TextChanged += TextManualStep_TextChanged;
+            textManualStep.Leave += (_, _) => VisualiseManualStep();
+            manualApplyTimer.Tick += ManualApplyTimer_Tick;
 
             checkApplyUV.Click += CheckApplyUV_Click;
 
@@ -320,6 +333,9 @@ namespace GHelper
             trackGPUClockLimit.AccessibleName = labelGPUClockLimitTitle.Text;
             trackHysteresisUp.AccessibleName = labelHysteresisUp.Text;
             trackHysteresisDown.AccessibleName = labelHysteresisDown.Text;
+            trackManualCPU.AccessibleName = labelLeftManualCPU.Text;
+            trackManualGPU.AccessibleName = labelLeftManualGPU.Text;
+            textManualStep.AccessibleName = labelManualStep.Text;
 
             chartCPU.AccessibleName = "CPU fan curve";
             chartGPU.AccessibleName = "GPU fan curve";
@@ -364,6 +380,10 @@ namespace GHelper
 
         private void Fans_FormClosed(object? sender, FormClosedEventArgs e)
         {
+            // Apply a slider change that is still waiting on the debounce timer
+            if (manualApplyTimer.Enabled) ManualApplyTimer_Tick(null, EventArgs.Empty);
+            manualApplyTimer.Dispose();
+
             //Because windows charts seem to eat a lot of memory :(
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced);
         }
@@ -382,6 +402,7 @@ namespace GHelper
             InitPowerPlan();
             InitUV();
             InitGPU();
+            InitManualFans();
         }
 
         public void InitCPU()
@@ -398,10 +419,12 @@ namespace GHelper
             buttonCPU.Activated = false;
             buttonGPU.Activated = false;
             buttonAdvanced.Activated = false;
+            buttonManual.Activated = false;
 
             panelPower.Visible = false;
             panelGPU.Visible = false;
             panelAdvanced.Visible = false;
+            panelManual.Visible = false;
 
             switch (index)
             {
@@ -412,6 +435,10 @@ namespace GHelper
                 case 2:
                     buttonAdvanced.Activated = true;
                     panelAdvanced.Visible = true;
+                    break;
+                case 3:
+                    buttonManual.Activated = true;
+                    panelManual.Visible = true;
                     break;
                 default:
                     buttonCPU.Activated = true;
@@ -426,6 +453,116 @@ namespace GHelper
         private void ButtonAdvanced_Click(object? sender, EventArgs e)
         {
             ToggleNavigation(2);
+        }
+
+        private void ButtonManual_Click(object? sender, EventArgs e)
+        {
+            ToggleNavigation(3);
+        }
+
+        public void InitManualFans()
+        {
+            checkManualFans.Checked = FanManualControl.IsEnabled();
+            checkManualLink.Checked = FanManualControl.IsLinked();
+
+            int step = FanManualControl.GetStep();
+            trackManualCPU.ShiftStep = trackManualGPU.ShiftStep = step;
+            textManualStep.Text = step.ToString();
+
+            InitManualTrack(trackManualCPU, AsusFan.CPU);
+            InitManualTrack(trackManualGPU, AsusFan.GPU);
+
+            VisualiseManualFans();
+        }
+
+        static void InitManualTrack(SnapTrackBar track, AsusFan device)
+        {
+            int min = FanManualControl.GetMinRpm(device);
+            int max = Math.Max(min + 100, FanManualControl.GetMaxRpm(device));
+
+            track.SetRange(min, max);
+            track.Value = Math.Clamp(FanManualControl.GetRpm(device), min, max);
+        }
+
+        private void VisualiseManualFans()
+        {
+            labelManualCPU.Text = FormatManualRpm(AsusFan.CPU, trackManualCPU.Value);
+            labelManualGPU.Text = FormatManualRpm(AsusFan.GPU, trackManualGPU.Value);
+        }
+
+        static string FormatManualRpm(AsusFan device, int rpm)
+        {
+            return rpm + " RPM (" + FanManualControl.RpmToPercent(device, rpm) + "%)";
+        }
+
+        private void TrackManual_Scroll(AsusFan device)
+        {
+            SnapTrackBar source = device == AsusFan.GPU ? trackManualGPU : trackManualCPU;
+            SnapTrackBar other = device == AsusFan.GPU ? trackManualCPU : trackManualGPU;
+
+            if (checkManualLink.Checked)
+                other.Value = Math.Clamp(source.Value, other.Minimum, other.Maximum);
+
+            FanManualControl.SetRpm(AsusFan.CPU, trackManualCPU.Value);
+            FanManualControl.SetRpm(AsusFan.GPU, trackManualGPU.Value);
+            VisualiseManualFans();
+
+            // Debounced so dragging doesn't flood the BIOS with fan curve writes
+            if (FanManualControl.IsEnabled())
+            {
+                manualApplyTimer.Stop();
+                manualApplyTimer.Start();
+            }
+        }
+
+        private void ManualApplyTimer_Tick(object? sender, EventArgs e)
+        {
+            manualApplyTimer.Stop();
+            if (FanManualControl.IsEnabled()) modeControl.AutoFans();
+        }
+
+        private void CheckManualFans_Click(object? sender, EventArgs e)
+        {
+            manualApplyTimer.Stop();
+            FanManualControl.SetEnabled(checkManualFans.Checked);
+
+            if (checkManualFans.Checked)
+                modeControl.AutoFans();
+            else
+                modeControl.SetPerformanceMode(); // restores the mode's BIOS or custom fan curves
+        }
+
+        private void CheckManualLink_Click(object? sender, EventArgs e)
+        {
+            FanManualControl.SetLinked(checkManualLink.Checked);
+            if (checkManualLink.Checked) TrackManual_Scroll(AsusFan.CPU); // GPU fan follows the CPU slider
+        }
+
+        private void TextManualStep_KeyPress(object? sender, KeyPressEventArgs e)
+        {
+            if (e.KeyChar == (char)Keys.Enter)
+            {
+                e.Handled = true;
+                VisualiseManualStep();
+                return;
+            }
+
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar)) e.Handled = true;
+        }
+
+        private void TextManualStep_TextChanged(object? sender, EventArgs e)
+        {
+            if (int.TryParse(textManualStep.Text, out int step) && step >= 1 && step <= FanManualControl.MAX_STEP)
+            {
+                FanManualControl.SetStep(step);
+                trackManualCPU.ShiftStep = trackManualGPU.ShiftStep = step;
+            }
+        }
+
+        // Shows the step in use, dropping invalid input such as 0 or an empty box
+        private void VisualiseManualStep()
+        {
+            textManualStep.Text = FanManualControl.GetStep().ToString();
         }
 
         private void ButtonGPU_Click(object? sender, EventArgs e)

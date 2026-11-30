@@ -176,6 +176,27 @@ namespace GHelper
             buttonAdvanced = new RButton();
             buttonGPU = new RButton();
             buttonCPU = new RButton();
+            buttonManual = new RButton();
+            panelManual = new Panel();
+            panelTitleManual = new Panel();
+            pictureManual = new PictureBox();
+            labelTitleManual = new Label();
+            panelManualEnable = new Panel();
+            checkManualFans = new RCheckBox();
+            panelManualCPU = new Panel();
+            labelManualCPU = new Label();
+            labelLeftManualCPU = new Label();
+            trackManualCPU = new SnapTrackBar();
+            panelManualGPU = new Panel();
+            labelManualGPU = new Label();
+            labelLeftManualGPU = new Label();
+            trackManualGPU = new SnapTrackBar();
+            panelManualLink = new Panel();
+            checkManualLink = new RCheckBox();
+            labelManualHint = new Label();
+            panelManualStep = new Panel();
+            labelManualStep = new Label();
+            textManualStep = new RTextBox();
             panelFans.SuspendLayout();
             tableFanCharts.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)chartGPU).BeginInit();
@@ -248,6 +269,16 @@ namespace GHelper
             ((System.ComponentModel.ISupportInitialize)pictureGPU).BeginInit();
             panelNav.SuspendLayout();
             tableNav.SuspendLayout();
+            panelManual.SuspendLayout();
+            panelTitleManual.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)pictureManual).BeginInit();
+            panelManualEnable.SuspendLayout();
+            panelManualCPU.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)trackManualCPU).BeginInit();
+            panelManualGPU.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)trackManualGPU).BeginInit();
+            panelManualLink.SuspendLayout();
+            panelManualStep.SuspendLayout();
             SuspendLayout();
             // 
             // panelFans
@@ -691,6 +722,7 @@ namespace GHelper
             // 
             // panelSliders
             // 
+            panelSliders.Controls.Add(panelManual);
             panelSliders.Controls.Add(panelAdvanced);
             panelSliders.Controls.Add(panelPower);
             panelSliders.Controls.Add(panelGPU);
@@ -1974,10 +2006,12 @@ namespace GHelper
             // 
             // tableNav
             // 
-            tableNav.ColumnCount = 3;
-            tableNav.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
-            tableNav.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
-            tableNav.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
+            tableNav.ColumnCount = 4;
+            tableNav.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tableNav.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tableNav.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tableNav.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tableNav.Controls.Add(buttonManual, 0, 0);
             tableNav.Controls.Add(buttonAdvanced, 0, 0);
             tableNav.Controls.Add(buttonGPU, 0, 0);
             tableNav.Controls.Add(buttonCPU, 0, 0);
@@ -2044,6 +2078,266 @@ namespace GHelper
             buttonCPU.Text = "CPU";
             buttonCPU.TextImageRelation = TextImageRelation.ImageBeforeText;
             buttonCPU.UseVisualStyleBackColor = false;
+            // 
+            // buttonManual
+            // 
+            buttonManual.Activated = false;
+            buttonManual.BackColor = SystemColors.ControlLight;
+            buttonManual.BorderColor = Color.Transparent;
+            buttonManual.BorderRadius = 2;
+            buttonManual.Dock = DockStyle.Fill;
+            buttonManual.FlatStyle = FlatStyle.Flat;
+            buttonManual.Location = new Point(394, 5);
+            buttonManual.Margin = new Padding(4, 2, 4, 2);
+            buttonManual.Name = "buttonManual";
+            buttonManual.Secondary = true;
+            buttonManual.Size = new Size(122, 58);
+            buttonManual.TabIndex = 3;
+            buttonManual.Text = "Manual";
+            buttonManual.TextImageRelation = TextImageRelation.ImageBeforeText;
+            buttonManual.UseVisualStyleBackColor = false;
+            // 
+            // panelManual
+            // 
+            panelManual.AutoSize = true;
+            panelManual.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            panelManual.Controls.Add(panelManualStep);
+            panelManual.Controls.Add(labelManualHint);
+            panelManual.Controls.Add(panelManualLink);
+            panelManual.Controls.Add(panelManualGPU);
+            panelManual.Controls.Add(panelManualCPU);
+            panelManual.Controls.Add(panelManualEnable);
+            panelManual.Controls.Add(panelTitleManual);
+            panelManual.Dock = DockStyle.Top;
+            panelManual.Location = new Point(10, 66);
+            panelManual.Margin = new Padding(4);
+            panelManual.Name = "panelManual";
+            panelManual.Size = new Size(520, 676);
+            panelManual.TabIndex = 4;
+            panelManual.Visible = false;
+            // 
+            // panelTitleManual
+            // 
+            panelTitleManual.Controls.Add(pictureManual);
+            panelTitleManual.Controls.Add(labelTitleManual);
+            panelTitleManual.Dock = DockStyle.Top;
+            panelTitleManual.Location = new Point(0, 0);
+            panelTitleManual.Margin = new Padding(4);
+            panelTitleManual.Name = "panelTitleManual";
+            panelTitleManual.Size = new Size(520, 60);
+            panelTitleManual.TabIndex = 0;
+            // 
+            // pictureManual
+            // 
+            pictureManual.BackgroundImage = Properties.Resources.icons8_fan_32;
+            pictureManual.BackgroundImageLayout = ImageLayout.Zoom;
+            pictureManual.InitialImage = null;
+            pictureManual.Location = new Point(10, 18);
+            pictureManual.Margin = new Padding(4, 2, 4, 10);
+            pictureManual.Name = "pictureManual";
+            pictureManual.Size = new Size(32, 32);
+            pictureManual.TabIndex = 40;
+            pictureManual.TabStop = false;
+            // 
+            // labelTitleManual
+            // 
+            labelTitleManual.AutoSize = true;
+            labelTitleManual.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            labelTitleManual.Location = new Point(46, 16);
+            labelTitleManual.Margin = new Padding(4, 0, 4, 0);
+            labelTitleManual.Name = "labelTitleManual";
+            labelTitleManual.Size = new Size(220, 32);
+            labelTitleManual.TabIndex = 39;
+            labelTitleManual.Text = "Manual Fan Speed";
+            // 
+            // panelManualEnable
+            // 
+            panelManualEnable.AutoSize = true;
+            panelManualEnable.Controls.Add(checkManualFans);
+            panelManualEnable.Dock = DockStyle.Top;
+            panelManualEnable.Location = new Point(0, 60);
+            panelManualEnable.Name = "panelManualEnable";
+            panelManualEnable.Padding = new Padding(15, 0, 15, 15);
+            panelManualEnable.Size = new Size(520, 61);
+            panelManualEnable.TabIndex = 1;
+            // 
+            // checkManualFans
+            // 
+            checkManualFans.BackColor = SystemColors.ControlLight;
+            checkManualFans.Dock = DockStyle.Top;
+            checkManualFans.Location = new Point(15, 0);
+            checkManualFans.Margin = new Padding(0);
+            checkManualFans.Name = "checkManualFans";
+            checkManualFans.Padding = new Padding(16, 6, 16, 6);
+            checkManualFans.Size = new Size(490, 46);
+            checkManualFans.TabIndex = 1;
+            checkManualFans.Text = "Set fan speed manually";
+            checkManualFans.UseVisualStyleBackColor = false;
+            // 
+            // panelManualCPU
+            // 
+            panelManualCPU.AutoSize = true;
+            panelManualCPU.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            panelManualCPU.Controls.Add(labelManualCPU);
+            panelManualCPU.Controls.Add(labelLeftManualCPU);
+            panelManualCPU.Controls.Add(trackManualCPU);
+            panelManualCPU.Dock = DockStyle.Top;
+            panelManualCPU.Location = new Point(0, 121);
+            panelManualCPU.Margin = new Padding(4);
+            panelManualCPU.MaximumSize = new Size(0, 124);
+            panelManualCPU.Name = "panelManualCPU";
+            panelManualCPU.Size = new Size(520, 124);
+            panelManualCPU.TabIndex = 2;
+            // 
+            // labelManualCPU
+            // 
+            labelManualCPU.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            labelManualCPU.Location = new Point(238, 8);
+            labelManualCPU.Margin = new Padding(4, 0, 4, 0);
+            labelManualCPU.Name = "labelManualCPU";
+            labelManualCPU.Size = new Size(276, 32);
+            labelManualCPU.TabIndex = 13;
+            labelManualCPU.Text = "RPM";
+            labelManualCPU.TextAlign = ContentAlignment.TopRight;
+            // 
+            // labelLeftManualCPU
+            // 
+            labelLeftManualCPU.AutoSize = true;
+            labelLeftManualCPU.Location = new Point(10, 8);
+            labelLeftManualCPU.Margin = new Padding(4, 0, 4, 0);
+            labelLeftManualCPU.Name = "labelLeftManualCPU";
+            labelLeftManualCPU.Size = new Size(98, 32);
+            labelLeftManualCPU.TabIndex = 12;
+            labelLeftManualCPU.Text = "CPU Fan";
+            // 
+            // trackManualCPU
+            // 
+            trackManualCPU.LargeChange = 500;
+            trackManualCPU.Location = new Point(6, 44);
+            trackManualCPU.Margin = new Padding(4, 2, 4, 2);
+            trackManualCPU.Maximum = 10000;
+            trackManualCPU.Name = "trackManualCPU";
+            trackManualCPU.Size = new Size(508, 90);
+            trackManualCPU.SmallChange = 100;
+            trackManualCPU.TabIndex = 11;
+            trackManualCPU.TickFrequency = 500;
+            trackManualCPU.TickStyle = TickStyle.TopLeft;
+            // 
+            // panelManualGPU
+            // 
+            panelManualGPU.AutoSize = true;
+            panelManualGPU.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            panelManualGPU.Controls.Add(labelManualGPU);
+            panelManualGPU.Controls.Add(labelLeftManualGPU);
+            panelManualGPU.Controls.Add(trackManualGPU);
+            panelManualGPU.Dock = DockStyle.Top;
+            panelManualGPU.Location = new Point(0, 245);
+            panelManualGPU.Margin = new Padding(4);
+            panelManualGPU.MaximumSize = new Size(0, 124);
+            panelManualGPU.Name = "panelManualGPU";
+            panelManualGPU.Size = new Size(520, 124);
+            panelManualGPU.TabIndex = 3;
+            // 
+            // labelManualGPU
+            // 
+            labelManualGPU.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            labelManualGPU.Location = new Point(238, 8);
+            labelManualGPU.Margin = new Padding(4, 0, 4, 0);
+            labelManualGPU.Name = "labelManualGPU";
+            labelManualGPU.Size = new Size(276, 32);
+            labelManualGPU.TabIndex = 13;
+            labelManualGPU.Text = "RPM";
+            labelManualGPU.TextAlign = ContentAlignment.TopRight;
+            // 
+            // labelLeftManualGPU
+            // 
+            labelLeftManualGPU.AutoSize = true;
+            labelLeftManualGPU.Location = new Point(10, 8);
+            labelLeftManualGPU.Margin = new Padding(4, 0, 4, 0);
+            labelLeftManualGPU.Name = "labelLeftManualGPU";
+            labelLeftManualGPU.Size = new Size(98, 32);
+            labelLeftManualGPU.TabIndex = 12;
+            labelLeftManualGPU.Text = "GPU Fan";
+            // 
+            // trackManualGPU
+            // 
+            trackManualGPU.LargeChange = 500;
+            trackManualGPU.Location = new Point(6, 44);
+            trackManualGPU.Margin = new Padding(4, 2, 4, 2);
+            trackManualGPU.Maximum = 10000;
+            trackManualGPU.Name = "trackManualGPU";
+            trackManualGPU.Size = new Size(508, 90);
+            trackManualGPU.SmallChange = 100;
+            trackManualGPU.TabIndex = 11;
+            trackManualGPU.TickFrequency = 500;
+            trackManualGPU.TickStyle = TickStyle.TopLeft;
+            // 
+            // panelManualLink
+            // 
+            panelManualLink.AutoSize = true;
+            panelManualLink.Controls.Add(checkManualLink);
+            panelManualLink.Dock = DockStyle.Top;
+            panelManualLink.Location = new Point(0, 369);
+            panelManualLink.Name = "panelManualLink";
+            panelManualLink.Padding = new Padding(15, 0, 15, 15);
+            panelManualLink.Size = new Size(520, 61);
+            panelManualLink.TabIndex = 4;
+            // 
+            // checkManualLink
+            // 
+            checkManualLink.BackColor = SystemColors.ControlLight;
+            checkManualLink.Dock = DockStyle.Top;
+            checkManualLink.Location = new Point(15, 0);
+            checkManualLink.Margin = new Padding(0);
+            checkManualLink.Name = "checkManualLink";
+            checkManualLink.Padding = new Padding(16, 6, 16, 6);
+            checkManualLink.Size = new Size(490, 46);
+            checkManualLink.TabIndex = 4;
+            checkManualLink.Text = "Move both fans together";
+            checkManualLink.UseVisualStyleBackColor = false;
+            // 
+            // labelManualHint
+            // 
+            labelManualHint.Dock = DockStyle.Top;
+            labelManualHint.Location = new Point(0, 430);
+            labelManualHint.Margin = new Padding(4, 0, 4, 0);
+            labelManualHint.Name = "labelManualHint";
+            labelManualHint.Padding = new Padding(15, 0, 15, 10);
+            labelManualHint.Size = new Size(520, 130);
+            labelManualHint.TabIndex = 5;
+            labelManualHint.Text = "Hold Shift while dragging, scrolling or pressing the arrow keys to move in steps. Fans hold the set speed at every temperature.";
+            // 
+            // panelManualStep
+            // 
+            panelManualStep.Controls.Add(textManualStep);
+            panelManualStep.Controls.Add(labelManualStep);
+            panelManualStep.Dock = DockStyle.Top;
+            panelManualStep.Location = new Point(0, 560);
+            panelManualStep.Margin = new Padding(4);
+            panelManualStep.Name = "panelManualStep";
+            panelManualStep.Size = new Size(520, 70);
+            panelManualStep.TabIndex = 6;
+            // 
+            // labelManualStep
+            // 
+            labelManualStep.AutoSize = true;
+            labelManualStep.Location = new Point(10, 18);
+            labelManualStep.Margin = new Padding(4, 0, 4, 0);
+            labelManualStep.Name = "labelManualStep";
+            labelManualStep.Size = new Size(260, 32);
+            labelManualStep.TabIndex = 0;
+            labelManualStep.Text = "Shift step (RPM)";
+            // 
+            // textManualStep
+            // 
+            textManualStep.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            textManualStep.Location = new Point(334, 14);
+            textManualStep.Margin = new Padding(4);
+            textManualStep.MaxLength = 5;
+            textManualStep.Name = "textManualStep";
+            textManualStep.Size = new Size(170, 39);
+            textManualStep.TabIndex = 1;
+            textManualStep.TextAlign = HorizontalAlignment.Right;
             // 
             // Fans
             // 
@@ -2167,6 +2461,20 @@ namespace GHelper
             ((System.ComponentModel.ISupportInitialize)pictureGPU).EndInit();
             panelNav.ResumeLayout(false);
             tableNav.ResumeLayout(false);
+            panelManual.ResumeLayout(false);
+            panelTitleManual.ResumeLayout(false);
+            panelTitleManual.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)pictureManual).EndInit();
+            panelManualEnable.ResumeLayout(false);
+            panelManualCPU.ResumeLayout(false);
+            panelManualCPU.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)trackManualCPU).EndInit();
+            panelManualGPU.ResumeLayout(false);
+            panelManualGPU.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)trackManualGPU).EndInit();
+            panelManualLink.ResumeLayout(false);
+            panelManualStep.ResumeLayout(false);
+            panelManualStep.PerformLayout();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -2253,6 +2561,27 @@ namespace GHelper
         private RButton buttonCPU;
         private RButton buttonGPU;
         private RButton buttonAdvanced;
+        private RButton buttonManual;
+        private Panel panelManual;
+        private Panel panelTitleManual;
+        private PictureBox pictureManual;
+        private Label labelTitleManual;
+        private Panel panelManualEnable;
+        private RCheckBox checkManualFans;
+        private Panel panelManualCPU;
+        private Label labelManualCPU;
+        private Label labelLeftManualCPU;
+        private SnapTrackBar trackManualCPU;
+        private Panel panelManualGPU;
+        private Label labelManualGPU;
+        private Label labelLeftManualGPU;
+        private SnapTrackBar trackManualGPU;
+        private Panel panelManualLink;
+        private RCheckBox checkManualLink;
+        private Label labelManualHint;
+        private Panel panelManualStep;
+        private Label labelManualStep;
+        private RTextBox textManualStep;
         private Panel panelBoostTitle;
         private PictureBox pictureBoost;
         private Label labelRisky;

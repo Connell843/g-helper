@@ -1,3 +1,4 @@
+using GHelper.Fan;
 using GHelper.Gpu.NVidia;
 using GHelper.Helpers;
 using GHelper.USB;
@@ -232,7 +233,11 @@ namespace GHelper.Mode
         {
             customFans = false;
 
-            if (AppConfig.IsApplyFans() || force)
+            // Manual fan speed overrides the mode fan curves for CPU and GPU
+            bool manualFans = FanManualControl.IsEnabled();
+            byte[] FanCurve(AsusFan device) => manualFans ? FanManualControl.GetCurve(device) : AppConfig.GetFanConfig(device);
+
+            if (AppConfig.IsApplyFans() || force || manualFans)
             {
 
                 bool xgmFan = false;
@@ -242,18 +247,18 @@ namespace GHelper.Mode
                     xgmFan = Program.acpi.IsXGConnected();
                 }
 
-                int cpuResult = Program.acpi.SetFanCurve(AsusFan.CPU, AppConfig.GetFanConfig(AsusFan.CPU));
-                int gpuResult = Program.acpi.SetFanCurve(AsusFan.GPU, AppConfig.GetFanConfig(AsusFan.GPU));
+                int cpuResult = Program.acpi.SetFanCurve(AsusFan.CPU, FanCurve(AsusFan.CPU));
+                int gpuResult = Program.acpi.SetFanCurve(AsusFan.GPU, FanCurve(AsusFan.GPU));
 
-                if (AppConfig.Is("mid_fan"))
+                if (AppConfig.Is("mid_fan") && (AppConfig.IsApplyFans() || force))
                     Program.acpi.SetFanCurve(AsusFan.Mid, AppConfig.GetFanConfig(AsusFan.Mid));
 
 
                 // Alternative way to set fan curve
                 if (cpuResult != 1 || gpuResult != 1)
                 {
-                    cpuResult = Program.acpi.SetFanRange(AsusFan.CPU, AppConfig.GetFanConfig(AsusFan.CPU));
-                    gpuResult = Program.acpi.SetFanRange(AsusFan.GPU, AppConfig.GetFanConfig(AsusFan.GPU));
+                    cpuResult = Program.acpi.SetFanRange(AsusFan.CPU, FanCurve(AsusFan.CPU));
+                    gpuResult = Program.acpi.SetFanRange(AsusFan.GPU, FanCurve(AsusFan.GPU));
 
                     // Something went wrong, resetting to default profile
                     if (cpuResult != 1 || gpuResult != 1)
@@ -264,7 +269,7 @@ namespace GHelper.Mode
                 }
                 else
                 {
-                    settings.LabelFansResult("");
+                    settings.LabelFansResult(manualFans ? "Manual fan speed is on: fan curves are not applied" : "");
                     customFans = true;
                 }
 
